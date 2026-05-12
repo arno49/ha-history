@@ -1,0 +1,67 @@
+#include <tunables/global>
+
+profile ha_history_export flags=(attach_disconnected,mediate_deleted) {
+  #include <abstractions/base>
+
+  file,
+  signal (send) set=(kill,term,int,hup,cont),
+
+  # Home Assistant add-on bootstrap / s6 overlay
+  /init ix,
+  /bin/** ix,
+  /usr/bin/** ix,
+  /run/{s6,s6-rc*,service}/** ix,
+  /package/** ix,
+  /command/** ix,
+  /etc/services.d/** rwix,
+  /etc/cont-init.d/** rwix,
+  /etc/cont-finish.d/** rwix,
+  /run/{,**} rwk,
+  /dev/tty rw,
+
+  # Bashio entrypoint
+  /usr/lib/bashio/** ix,
+  /tmp/** rwk,
+  /run/bashio/** rw,
+
+  # Add-on working files
+  /data/** rw,
+  /opt/ha-history/** r,
+  /opt/venv/** r,
+
+  # Launch Python in a dedicated profile
+  /opt/venv/bin/python cx -> ha_history_export_python,
+
+  profile ha_history_export_python flags=(attach_disconnected,mediate_deleted) {
+    #include <abstractions/base>
+
+    file,
+    signal (receive) peer=*_ha_history_export,
+
+    # Runtime state and outputs
+    /data/** rw,
+    /share/** rw,
+    /tmp/** rwk,
+
+    # Read-only recorder database mount
+    /homeassistant_config/** r,
+
+    # Application code and virtualenv
+    /opt/ha-history/** r,
+    /opt/venv/** mr,
+
+    # Python runtime and system libraries
+    /usr/lib/** mr,
+    /lib/** mr,
+    /usr/share/zoneinfo/** r,
+    /etc/localtime r,
+    /etc/passwd r,
+    /etc/group r,
+    /etc/nsswitch.conf r,
+    /etc/hosts r,
+    /etc/host.conf r,
+    /etc/resolv.conf r,
+    /etc/hostname r,
+    /dev/urandom r,
+  }
+}

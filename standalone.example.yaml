@@ -1,0 +1,47 @@
+timezone: Europe/Moscow
+
+home_assistant:
+  url: "http://10.0.0.6:8123"
+  ssh_host: "10.0.0.6"
+  config_path: "/config"
+  recorder_db_url: "sqlite:////homeassistant_config/home-assistant_v2.db"
+
+export:
+  output_dir: "/share/ha-history"
+  state_dir: "/data/state"
+  compress_raw: true
+  include_events: true
+  include_attributes: true
+
+filters:
+  include_domains:
+    - light
+    - switch
+    - climate
+    - cover
+    - binary_sensor
+    - sensor
+    - person
+    - device_tracker
+    - media_player
+    - fan
+    - humidifier
+    - alarm_control_panel
+  exclude_domains:
+    - update
+    - camera
+  exclude_entity_patterns:
+    - "sensor.*_battery"
+    - "sensor.*_signal"
+    - "sensor.*_linkquality"
+    - "sensor.*_rssi"
+    - "sensor.*_last_seen"
+  summary_key_sensors:
+    temperature:
+      - sensor.bedroom_temperature
+      - sensor.living_room_temperature
+    humidity:
+      - sensor.bedroom_humidity
+    occupancy:
+      - binary_sensor.hall_motion
+      - binary_sensor.kitchen_motion
